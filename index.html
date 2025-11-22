@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💪 Mi Rutina Gym</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #121212;
+            color: #e0e0e0;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            padding: 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .header p {
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* Navegación de pestañas */
+        .tabs {
+            display: flex;
+            background: #1e1e1e;
+            padding: 0;
+            position: sticky;
+            top: 70px;
+            z-index: 99;
+            border-bottom: 2px solid #333;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 5px;
+            text-align: center;
+            background: #1e1e1e;
+            color: #888;
+            border: none;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #ff6b6b;
+            border-bottom-color: #ff6b6b;
+            background: #252525;
+        }
+
+        /* Selector de días */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            padding: 10px;
+            background: #1a1a1a;
+        }
+
+        .day-btn {
+            padding: 12px 5px;
+            background: #2d2d2d;
+            border: 2px solid #444;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 0.7em;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .day-btn.active {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            border-color: #ff6b6b;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .day-btn.rest {
+            background: #1a1a1a;
+            border-color: #333;
+            color: #666;
+        }
+
+        /* Contenedor principal */
+        .content {
+            padding: 15px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .workout-day {
+            display: none;
+        }
+
+        .workout-day.active {
+            display: block;
+        }
+
+        /* Encabezado del día */
+        .day-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            padding: 20px 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .day-header h2 {
+            font-size: 1.4em;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .day-header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95em;
+        }
+
+        /* Alerta de calentamiento */
+        .warmup {
+            background: #3d3d00;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .warmup h3 {
+            color: #ffd54f;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .warmup ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .warmup li {
+            color: #ffeb3b;
+            font-size: 0.9em;
+            margin-bottom: 6px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .warmup li:before {
+            content: "🔥";
+            position: absolute;
+            left: 0;
+        }
+
+        /* Tarjeta de ejercicio */
+        .exercise-card {
+            background: #2d2d2d;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 1px solid #444;
+        }
+
+        .exercise-header {
+            background: #3d3d3d;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #ff6b6b;
+            flex: 1;
+        }
+
+        .exercise-sets {
+            background: #ff6b6b;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        /* Video */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 */
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Tips */
+        .tips {
+            background: #1a3a4a;
+            border-left: 4px solid #4fc3f7;
+            padding: 12px;
+            margin: 10px;
+        }
+
+        .tips h4 {
+            color: #4fc3f7;
+            font-size: 0.9em;
+            margin-bottom: 6px;
+        }
+
+        .tips p {
+            color: #b3e5fc;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        /* Progreso */
+        .progress-box {
+            padding: 15px;
+            background: #1a1a1a;
+        }
+
+        .progress-box h4 {
+            color: #4caf50;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            background: #2d2d2d;
+            border: 2px solid #444;
+            color: #e0e0e0;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .input-group textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            width: 100%;
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+
+        .history {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #2d2d2d;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .history-date {
+            color: #888;
+            font-size: 0.8em;
+        }
+
+        .history-weight {
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 1em;
+            margin: 4px 0;
+        }
+
+        .history-notes {
+            color: #4fc3f7;
+            font-size: 0.85em;
+            font-style: italic;
+        }
+
+        /* Suplementos */
+        .supplements {
+            background: #1a3a1a;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .supplements h3 {
+            color: #66bb6a;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .supplements ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .supplements li {
+            color: #a5d6a7;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .supplements li:before {
+            content: "💊";
+            position: absolute;
+            left: 0;
+        }
+
+        /* Día de descanso */
+        .rest-content {
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .rest-content h2 {
+            font-size: 2.5em;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .rest-content p {
+            color: #888;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .rest-card {
+            background: #2d2d2d;
+            border: 2px solid #444;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .rest-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .rest-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rest-card li {
+            padding: 10px 0;
+            border-bottom: 1px solid #444;
+            font-size: 0.95em;
+        }
+
+        .rest-card li:last-child {
+            border-bottom: none;
+        }
+
+        /* Sección de rodilla */
+        .knee-alert {
+            background: #4a1a1a;
+            border: 2px solid #f44336;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .knee-alert h3 {
+            color: #ef5350;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .knee-alert p {
+            color: #ffcdd2;
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .mobility-card {
+            background: #2d2d2d;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 2px solid #ff9800;
+        }
+
+        .mobility-header {
+            background: #ff9800;
+            padding: 12px 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #1a3a1a;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .info-box h3 {
+            color: #66bb6a;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-box li {
+            color: #a5d6a7;
+            font-size: 0.9em;
+            padding: 8px 0;
+            border-bottom: 1px solid #2d4d2d;
+        }
+
+        .info-box li:last-child {
+            border-bottom: none;
+        }
+
+        /* Estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #2d2d2d;
+            padding: 20px 15px;
+            border-radius: 12px;
+            border: 2px solid #444;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #9c27b0;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .stat-subtitle {
+            color: #666;
+            font-size: 0.75em;
+            margin-top: 5px;
+        }
+
+        .full-stat {
+            grid-column: 1 / -1;
+        }
+
+        .full-stat .stat-value {
+            font-size: 1.5em;
+        }
+
+        .progress-list {
+            background: #2d2d2d;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .progress-list h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .progress-item {
+            background: #1a1a1a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .progress-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .progress-exercise {
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .progress-date-small {
+            color: #666;
+            font-size: 0.75em;
+        }
+
+        .clear-btn {
+            width: 100%;
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ff6b6b;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💪 MI RUTINA GYM</h1>
+        <p>Push/Pull/Legs - Track Your Gains</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showSection('workouts')">🏋️<br>Entrenos</button>
+        <button class="tab" onclick="showSection('knee')">🦵<br>Rodilla</button>
+        <button class="tab" onclick="showSection('stats')">📊<br>Progreso</button>
+    </div>
+
+    <!-- SECCIÓN ENTRENAMIENTOS -->
+    <div id="workouts" class="section active">
+        <div class="days-grid">
+            <button class="day-btn active" onclick="showWorkoutDay('dia1')">D1<br>PUSH</button>
+            <button class="day-btn" onclick="showWorkoutDay('dia2')">D2<br>PULL</button>
+            <button class="day-btn" onclick="showWorkoutDay('dia3')">D3<br>LEGS</button>
+            <button class="day-btn rest" onclick="showWorkoutDay('dia4')">D4<br>REST</button>
+            <button class="day-btn" onclick="showWorkoutDay('dia5')">D5<br>PUSH</button>
+            <button class="day-btn" onclick="showWorkoutDay('dia6')">D6<br>PULL</button>
+            <button class="day-btn rest" onclick="showWorkoutDay('dia7')">D7<br>REST</button>
+        </div>
+
+        <div class="content">
+            <!-- DÍA 1: PUSH A -->
+            <div id="dia1" class="workout-day active">
+                <div class="day-header">
+                    <h2>DÍA 1 - PUSH A</h2>
+                    <p>Pecho, Hombros y Tríceps</p>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Press Banca con Barra</div>
+                        <div class="exercise-sets">4x8-10</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/rT7DgCr-3pg" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Omóplatos retraídos, pecho arriba. Barra a altura de pezones. Pies firmes en el suelo.</p>
+                    </div>
+                    <div class="progress-box">
+                        <h4>📝 Registrar Progreso</h4>
+                        <div class="input-group">
+                            <input type="text" id="press-banca-weight" placeholder="Peso (ej: 60kg)">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="press-banca-notes" placeholder="¿Cómo te sentiste?"></textarea>
+                        </div>
+                        <button class="save-btn" onclick="saveProgress('press-banca', 'Press Banca')">💾 Guardar</button>
+                        <div id="press-banca-history" class="history"></div>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Press Inclinado Mancuernas</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/8iPEnn-ltC8" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Banco 30-45°. Bajá controlado hasta sentir estiramiento en pecho superior. Este te está dando resultados!</p>
+                    </div>
+                    <div class="progress-box">
+                        <h4>📝 Registrar</h4>
+                        <div class="input-group">
+                            <input type="text" id="press-inclinado-weight" placeholder="Peso">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="press-inclinado-notes" placeholder="Notas"></textarea>
+                        </div>
+                        <button class="save-btn" onclick="saveProgress('press-inclinado', 'Press Inclinado')">💾 Guardar</button>
+                        <div id="press-inclinado-history" class="history"></div>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Press Militar Sentado</div>
+                        <div class="exercise-sets">4x8-10</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/qEwKCR5JCog" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Espalda recta contra respaldo. Empujá vertical. No arquees espalda baja. Clave para tus hombros.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Elevaciones Laterales</div>
+                        <div class="exercise-sets">3x12-15</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/3VcKaXpzqRo" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Codos ligeramente flexionados, hasta altura de hombros. Sin impulso. Técnica > Ego.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Fondos en Paralelas</div>
+                        <div class="exercise-sets">3x8-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/2z8JmcrW-As" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Torso inclinado adelante para pecho. Bajá a 90°. Si es difícil, usá máquina asistida.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Extensiones Tríceps Polea</div>
+                        <div class="exercise-sets">3x12-15</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/2-LAMcpzODU" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Codos pegados. Solo movés antebrazos. Extendé completo y apretá el tríceps 1 seg arriba.</p>
+                    </div>
+                </div>
+
+                <div class="supplements">
+                    <h3>💊 Post-Entreno</h3>
+                    <ul>
+                        <li>Ganador de Masa: 1 scoop inmediato</li>
+                        <li>Creatina: 5g con el ganador</li>
+                        <li>Agua: Mínimo 500ml durante entreno</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DÍA 2: PULL A -->
+            <div id="dia2" class="workout-day">
+                <div class="day-header">
+                    <h2>DÍA 2 - PULL A</h2>
+                    <p>Espalda, Bíceps y Antebrazos</p>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Dominadas o Jalones</div>
+                        <div class="exercise-sets">4x8-10</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/eGo4IYlbE5g" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Si podés dominadas, hacelas. Si no, jalón con agarre amplio. Pecho hacia barra/polea.</p>
+                    </div>
+                    <div class="progress-box">
+                        <h4>📝 Registrar</h4>
+                        <div class="input-group">
+                            <input type="text" id="dominadas-weight" placeholder="Peso/Reps">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="dominadas-notes" placeholder="Notas"></textarea>
+                        </div>
+                        <button class="save-btn" onclick="saveProgress('dominadas', 'Dominadas')">💾 Guardar</button>
+                        <div id="dominadas-history" class="history"></div>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Remo con Barra</div>
+                        <div class="exercise-sets">4x8-10</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/FWJR5Ve8bnQ" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Torso 45°, espalda neutral. Jalá hacia abdomen bajo, apretá omóplatos. Sin impulso.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Remo en Polea Baja</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/UCXxvVItLoM" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Pecho afuera, jalá al abdomen. Espalda recta. Sentí contracción en medio espalda.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Curl con Barra</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/LY1V6UbRHFM" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Codos fijos. Contraé bien arriba. Para tus bíceps que responden bien, mantené tensión.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Curl Martillo</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/zC3nLlEvin4" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Agarre neutro. Excelente para braquiales y antebrazos. No rotés muñeca.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Curl de Muñeca</div>
+                        <div class="exercise-sets">3x15-20</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/16xYCmBIsCE" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Antebrazos apoyados. Solo movés muñecas. Rango completo. Esencial para antebrazos.</p>
+                    </div>
+                </div>
+
+                <div class="supplements">
+                    <h3>💊 Post-Entreno</h3>
+                    <ul>
+                        <li>Ganador de Masa: 1 scoop</li>
+                        <li>Creatina: 5g con ganador</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DÍA 3: LEGS A -->
+            <div id="dia3" class="workout-day">
+                <div class="day-header">
+                    <h2>DÍA 3 - LEGS A</h2>
+                    <p>Piernas (Protección Rodilla) 🦵</p>
+                </div>
+
+                <div class="warmup">
+                    <h3>🔥 CALENTAMIENTO OBLIGATORIO</h3>
+                    <ul>
+                        <li>10 min bici suave</li>
+                        <li>Círculos rodilla: 2x10</li>
+                        <li>Sentadillas sin peso: 2x15</li>
+                        <li>Estira cuádriceps: 2x30s</li>
+                        <li>Estira femorales: 2x30s</li>
+                    </ul>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Prensa Pierna 45°</div>
+                        <div class="exercise-sets">4x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/IZxyjW7MPJQ" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 IMPORTANTE para rodilla</h4>
+                        <p>Peso ligero al inicio. Bajá a 90° NO MÁS. Pies ancho hombros. Si duele, PARÁ.</p>
+                    </div>
+                    <div class="progress-box">
+                        <h4>📝 Registrar</h4>
+                        <div class="input-group">
+                            <input type="text" id="prensa-weight" placeholder="Peso">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="prensa-notes" placeholder="¿Cómo se sintió la rodilla?"></textarea>
+                        </div>
+                        <button class="save-btn" onclick="saveProgress('prensa', 'Prensa')">💾 Guardar</button>
+                        <div id="prensa-history" class="history"></div>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Extensiones Cuádriceps</div>
+                        <div class="exercise-sets">3x12-15</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/YyvSfVjQeL0" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>NO trabes rodilla arriba. 2 seg subir, 2 seg bajar. Fortalece sin impacto.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Curl Femoral</div>
+                        <div class="exercise-sets">4x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/ELOCsoDSmrg" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Talones a glúteos. Apretá femoral arriba. Balance muscular = rodillas sanas.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">RDL con Mancuernas</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/2SHsk9AzdjA" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Espalda recta, rodillas ligeramente flexionadas. Bajá hasta media canilla. Cero estrés rodilla.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Pantorrillas</div>
+                        <div class="exercise-sets">4x15-20</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/JbyjNymZOf0" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Rango completo. Bajá talones, subí alto. Pausa 1 seg arriba. Alto volumen.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Zancadas Estáticas</div>
+                        <div class="exercise-sets">3x10 c/u</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/QOVaHwm-Q6U" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Pies fijos, solo bajar/subir. Rodilla no pasa punta pie. Empezá sin peso.</p>
+                    </div>
+                </div>
+
+                <div class="supplements">
+                    <h3>💊 Post-Entreno</h3>
+                    <ul>
+                        <li>Ganador: 1 scoop inmediato</li>
+                        <li>Creatina: 5g</li>
+                        <li>Pierna = máx liberación hormonal</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DÍA 4: DESCANSO -->
+            <div id="dia4" class="workout-day">
+                <div class="rest-content">
+                    <h2>🛌</h2>
+                    <p>DÍA DE DESCANSO</p>
+                    <p style="font-size: 0.95em;">Crecés cuando descansás</p>
+                </div>
+                <div class="rest-card">
+                    <h3>✅ Hoy hacé:</h3>
+                    <ul>
+                        <li>✅ Movilidad rodilla (10 min)</li>
+                        <li>✅ Caminata 20-30 min</li>
+                        <li>✅ Estiramientos</li>
+                        <li>✅ Dormir 8+ horas</li>
+                        <li>✅ 3L+ agua</li>
+                        <li>❌ NO correr sin calentar</li>
+                    </ul>
+                </div>
+                <div class="supplements" style="margin-top: 15px;">
+                    <h3>💊 Hoy</h3>
+                    <ul>
+                        <li>Creatina: 5g con comida</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DÍA 5: PUSH B -->
+            <div id="dia5" class="workout-day">
+                <div class="day-header">
+                    <h2>DÍA 5 - PUSH B</h2>
+                    <p>Hombros y Pecho Superior</p>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Press Inclinado Barra</div>
+                        <div class="exercise-sets">4x8-10</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/SrqOu55lrYU" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Principal del día. Pecho superior = forma. Bajá a clavícula, empujá explosivo.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Aperturas Cables</div>
+                        <div class="exercise-sets">3x12-15</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/taI4XduLpTk" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Codos ligeramente flexionados. Abrí hasta estiramiento, apretá pecho al cerrar.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Press Arnold</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/6Z15_WdXmVw" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Palmas hacia vos, rotá al subir. Golpea 3 cabezas hombro. Controlado, sin impulso.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Elevaciones Frontales</div>
+                        <div class="exercise-sets">3x12-15</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/qzsDeTHHnFs" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Brazos casi rectos, hasta ojos. Hombro frontal. Podés usar disco.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Pájaros</div>
+                        <div class="exercise-sets">3x12-15</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/rep-qVOkqgk" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Pecho contra banco. Hombro posterior = balance. Poco peso.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Press Francés</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/d_KZxkY_0cM" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Acostado, baja a frente. Codos fijos al techo. Destruye tríceps.</p>
+                    </div>
+                </div>
+
+                <div class="supplements">
+                    <h3>💊 Post-Entreno</h3>
+                    <ul>
+                        <li>Ganador: 1 scoop</li>
+                        <li>Creatina: 5g</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DÍA 6: PULL B -->
+            <div id="dia6" class="workout-day">
+                <div class="day-header">
+                    <h2>DÍA 6 - PULL B</h2>
+                    <p>Bíceps y Braquiales</p>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Peso Muerto</div>
+                        <div class="exercise-sets">4x6-8</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/op9kVnSso6Q" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 TÉCNICA PERFECTA</h4>
+                        <p>Espalda recta, pecho arriba. Empujá con piernas. Barra pegada canillas. REY anabólico 🔥</p>
+                    </div>
+                    <div class="progress-box">
+                        <h4>📝 Registrar</h4>
+                        <div class="input-group">
+                            <input type="text" id="deadlift-weight" placeholder="Peso">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="deadlift-notes" placeholder="¡El rey!"></textarea>
+                        </div>
+                        <button class="save-btn" onclick="saveProgress('deadlift', 'Peso Muerto')">💾 Guardar</button>
+                        <div id="deadlift-history" class="history"></div>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Jalón Cerrado Supino</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/lueEJGjTuPQ" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Agarre cerrado, palmas hacia vos. Dorsales + bíceps. Jalá a pecho alto.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Remo Mancuerna</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/roCP6wCXPqo" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Mano y rodilla en banco. Jalá codo atrás-arriba. Apretá dorsal.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Curl Concentrado</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/0AUGkch3tzc" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Codo en muslo. Aislamiento total. Rotá muñeca arriba. Oro para tus bíceps.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Curl Inclinado</div>
+                        <div class="exercise-sets">3x10-12</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/soxrZlIl35U" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Banco 45°, brazos colgando. Mayor rango = mayor crecimiento. Puro bíceps.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Curl Invertido</div>
+                        <div class="exercise-sets">3x12-15</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/nRgxYX2Ve9w" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Palmas abajo. DESTRUYE braquiales (empujan bíceps visual). Menos peso.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <div class="exercise-name">Farmer Walks</div>
+                        <div class="exercise-sets">3x30-40s</div>
+                    </div>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/rt17lmnaLSM" allowfullscreen></iframe>
+                    </div>
+                    <div class="tips">
+                        <h4>💡 Tips</h4>
+                        <p>Mancuernas pesadas, caminá. Antebrazos, agarre, traps, core. Funcional.</p>
+                    </div>
+                </div>
+
+                <div class="supplements">
+                    <h3>💊 Post-Entreno</h3>
+                    <ul>
+                        <li>Ganador: 1 scoop</li>
+                        <li>Creatina: 5g</li>
+                        <li>Post-deadlift = máx anabólico</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DÍA 7: DESCANSO -->
+            <div id="dia7" class="workout-day">
+                <div class="rest-content">
+                    <h2>🛌</h2>
+                    <p>DÍA DE DESCANSO</p>
+                    <p style="font-size: 0.95em;">¡Completaste la semana!</p>
+                </div>
+                <div class="rest-card">
+                    <h3>✅ Plan de Recuperación:</h3>
+                    <ul>
+                        <li>✅ Movilidad rodilla</li>
+                        <li>✅ Estiramientos 15-20 min</li>
+                        <li>✅ Foam rolling</li>
+                        <li>✅ Dormir 8+ horas</li>
+                        <li>✅ Comé bien</li>
+                        <li>✅ Revisá progreso</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN RODILLA -->
+    <div id="knee" class="section">
+        <div class="content">
+            <div class="day-header">
+                <h2>🦵 CUIDADO RODILLA</h2>
+                <p>Inversión a largo plazo</p>
+            </div>
+
+            <div class="knee-alert">
+                <h3>⚠️ TU SITUACIÓN</h3>
+                <p><strong>Síntoma:</strong> Crack y rigidez sin calentar</p>
+                <p><strong>Edad:</strong> 19 - podés recuperarte 100%</p>
+                <p><strong>Riesgo:</strong> Ignorar = problemas crónicos</p>
+                <p><strong>Solución:</strong> Movilidad diaria + técnica + fortalecimiento</p>
+            </div>
+
+            <div class="mobility-card">
+                <div class="mobility-header">
+                    RUTINA DIARIA - 10 MIN (TODOS LOS DÍAS)
+                </div>
+                <div style="padding: 15px; color: #e0e0e0;">
+                    <p style="margin-bottom: 15px;">Hacé esto incluso en descanso. No negociable para rodillas sanas.</p>
+                </div>
+            </div>
+
+            <div class="mobility-card">
+                <div class="mobility-header">
+                    1. Estiramiento Cuádriceps (3x30s)
+                </div>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/nQS7fo_h0Q8" allowfullscreen></iframe>
+                </div>
+                <div style="padding: 10px 15px;">
+                    <p style="color: #e0e0e0; font-size: 0.9em;">De pie, pie hacia glúteo. Rodillas juntas. Estiramiento frente muslo.</p>
+                </div>
+            </div>
+
+            <div class="mobility-card">
+                <div class="mobility-header">
+                    2. Estiramiento Femorales (3x30s)
+                </div>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/JnNcWRVtyF0" allowfullscreen></iframe>
+                </div>
+                <div style="padding: 10px 15px;">
+                    <p style="color: #e0e0e0; font-size: 0.9em;">Sentado, pierna estirada, torso adelante. Estiramiento atrás muslo.</p>
+                </div>
+            </div>
+
+            <div class="mobility-card">
+                <div class="mobility-header">
+                    3. 90/90 Hip Stretch (2x30s c/lado)
+                </div>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/8p6FtlqpAYg" allowfullscreen></iframe>
+                </div>
+                <div style="padding: 10px 15px;">
+                    <p style="color: #e0e0e0; font-size: 0.9em;">Movilidad cadera = menos estrés rodilla. Clave para esgrima.</p>
+                </div>
+            </div>
+
+            <div class="mobility-card">
+                <div class="mobility-header">
+                    4. Rotaciones Tobillo (2x10 c/dir)
+                </div>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/4RlrCUgDNBw" allowfullscreen></iframe>
+                </div>
+                <div style="padding: 10px 15px;">
+                    <p style="color: #e0e0e0; font-size: 0.9em;">Círculos amplios lentos. Tobillo móvil = menos compensación rodilla.</p>
+                </div>
+            </div>
+
+            <div class="mobility-card">
+                <div class="mobility-header">
+                    5. Wall Sit (3x20-30s)
+                </div>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/y-wV4Venusw" allowfullscreen></iframe>
+                </div>
+                <div style="padding: 10px 15px;">
+                    <p style="color: #e0e0e0; font-size: 0.9em;">Fortalece cuádriceps sin impacto. 90° rodillas, aguantar.</p>
+                </div>
+            </div>
+
+            <div class="mobility-card">
+                <div class="mobility-header">
+                    6. Círculos Rodilla (2x10 c/dir)
+                </div>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/WMKKj8X-fUA" allowfullscreen></iframe>
+                </div>
+                <div style="padding: 10px 15px;">
+                    <p style="color: #e0e0e0; font-size: 0.9em;">Pies juntos, manos en rodillas, círculos suaves. Lubrica articulación.</p>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h3>✅ REGLAS PARA CORRER</h3>
+                <ul>
+                    <li>SIEMPRE calentar 5-10 min antes</li>
+                    <li>Empezar caminata rápida → trotar</li>
+                    <li>Si sentís crack, PARÁ</li>
+                    <li>Considerá bici o elíptica</li>
+                    <li>Fortalecé primero, corré después</li>
+                </ul>
+            </div>
+
+            <div class="info-box" style="background: #1a1a3a; border-color: #2196F3;">
+                <h3 style="color: #4fc3f7;">✅ SEGUROS EN GYM</h3>
+                <ul style="color: #b3e5fc;">
+                    <li>✅ Prensa 45° (controlada, 90°)</li>
+                    <li>✅ RDL (cero estrés rodilla)</li>
+                    <li>✅ Curl femoral</li>
+                    <li>✅ Extensiones cuádriceps</li>
+                    <li>✅ Zancadas estáticas</li>
+                </ul>
+            </div>
+
+            <div class="knee-alert">
+                <h3>❌ EVITÁ POR AHORA</h3>
+                <p>❌ Smith machine</p>
+                <p>❌ Sentadilla profunda con peso</p>
+                <p>❌ Box jumps o pliométricos</p>
+                <p>❌ Correr sin calentar</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN ESTADÍSTICAS -->
+    <div id="stats" class="section">
+        <div class="content">
+            <div class="day-header">
+                <h2>📊 MI PROGRESO</h2>
+                <p>Track Your Gains</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Registros</h3>
+                    <div class="stat-value" id="total-workouts">0</div>
+                    <div class="stat-subtitle">Total guardados</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Días Activos</h3>
+                    <div class="stat-value" id="active-days">0</div>
+                    <div class="stat-subtitle">Días entrenados</div>
+                </div>
+                <div class="stat-card full-stat">
+                    <h3>Último Entreno</h3>
+                    <div class="stat-value" id="last-workout">N/A</div>
+                    <div class="stat-subtitle">Fecha último registro</div>
+                </div>
+            </div>
+
+            <div class="progress-list">
+                <h3>📈 Historial Completo</h3>
+                <div id="all-progress-display">
+                    <div class="empty-state">
+                        <p>Aún no hay registros.</p>
+                        <p style="margin-top: 10px;">¡Empezá a trackear!</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="clear-btn" onclick="clearAllData()">🗑️ Borrar Todos los Datos</button>
+            <p style="text-align: center; color: #666; margin-top: 10px; font-size: 0.85em;">Acción permanente</p>
+        </div>
+    </div>
+
+    <script>
+        // Navegación entre secciones
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+
+        // Navegación entre días
+        function showWorkoutDay(dayId) {
+            document.querySelectorAll('.workout-day').forEach(d => d.style.display = 'none');
+            document.getElementById(dayId).style.display = 'block';
+            
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+
+        // Guardar progreso
+        function saveProgress(exerciseId, exerciseName) {
+            const weight = document.getElementById(`${exerciseId}-weight`).value.trim();
+            const notes = document.getElementById(`${exerciseId}-notes`).value.trim();
+            
+            if (!weight) {
+                alert('Ingresá el peso o reps');
+                return;
+            }
+
+            const date = new Date();
+            const entry = {
+                exercise: exerciseName,
+                weight: weight,
+                notes: notes,
+                date: date.toLocaleDateString('es-GT', { 
+                    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                }),
+                timestamp: date.getTime()
+            };
+
+            // Guardar en localStorage
+            let allProgress = JSON.parse(localStorage.getItem('gymProgress') || '[]');
+            allProgress.push(entry);
+            localStorage.setItem('gymProgress', JSON.stringify(allProgress));
+
+            let exerciseProgress = JSON.parse(localStorage.getItem(`progress_${exerciseId}`) || '[]');
+            exerciseProgress.push(entry);
+            localStorage.setItem(`progress_${exerciseId}`, JSON.stringify(exerciseProgress));
+
+            alert('¡Guardado! 💪');
+            
+            document.getElementById(`${exerciseId}-weight`).value = '';
+            document.getElementById(`${exerciseId}-notes`).value = '';
+            
+            displayExerciseProgress(exerciseId);
+            updateStats();
+        }
+
+        // Mostrar historial de ejercicio
+        function displayExerciseProgress(exerciseId) {
+            const historyDiv = document.getElementById(`${exerciseId}-history`);
+            if (!historyDiv) return;
+
+            const progress = JSON.parse(localStorage.getItem(`progress_${exerciseId}`) || '[]');
+            
+            if (progress.length === 0) {
+                historyDiv.innerHTML = '<p style="color: #666; text-align: center; padding: 15px; font-size: 0.85em;">Sin registros</p>';
+                return;
+            }
+
+            progress.sort((a, b) => b.timestamp - a.timestamp);
+            
+            let html = '';
+            progress.slice(0, 3).forEach(entry => {
+                html += `
+                    <div class="history-item">
+                        <div class="history-date">${entry.date}</div>
+                        <div class="history-weight">${entry.weight}</div>
+                        ${entry.notes ? `<div class="history-notes">${entry.notes}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            historyDiv.innerHTML = html;
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            const allProgress = JSON.parse(localStorage.getItem('gymProgress') || '[]');
+            
+            document.getElementById('total-workouts').textContent = allProgress.length;
+
+            const uniqueDates = new Set(allProgress.map(p => p.date.split(',')[0]));
+            document.getElementById('active-days').textContent = uniqueDates.size;
+
+            if (allProgress.length > 0) {
+                allProgress.sort((a, b) => b.timestamp - a.timestamp);
+                document.getElementById('last-workout').textContent = allProgress[0].date.split(',')[0];
+            }
+
+            displayAllProgress();
+        }
+
+        // Mostrar todo el progreso
+        function displayAllProgress() {
+            const displayDiv = document.getElementById('all-progress-display');
+            const allProgress = JSON.parse(localStorage.getItem('gymProgress') || '[]');
+
+            if (allProgress.length === 0) {
+                displayDiv.innerHTML = '<div class="empty-state"><p>Aún no hay registros.</p><p style="margin-top: 10px;">¡Empezá a trackear!</p></div>';
+                return;
+            }
+
+            allProgress.sort((a, b) => b.timestamp - a.timestamp);
+
+            let html = '';
+            allProgress.forEach(entry => {
+                html += `
+                    <div class="progress-item">
+                        <div class="progress-item-header">
+                            <span class="progress-exercise">${entry.exercise}</span>
+                            <span class="progress-date-small">${entry.date}</span>
+                        </div>
+                        <div class="history-weight">${entry.weight}</div>
+                        ${entry.notes ? `<div class="history-notes">${entry.notes}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            displayDiv.innerHTML = html;
+        }
+
+        // Borrar datos
+        function clearAllData() {
+            if (confirm('¿Borrar TODOS los datos? No se puede deshacer.')) {
+                if (confirm('¿Realmente seguro?')) {
+                    localStorage.clear();
+                    alert('Datos borrados');
+                    location.reload();
+                }
+            }
+        }
+
+        // Cargar al inicio
+        window.onload = function() {
+            ['press-banca', 'press-inclinado', 'dominadas', 'prensa', 'deadlift'].forEach(id => {
+                displayExerciseProgress(id);
+            });
+            updateStats();
+        };
+    </script>
+</body>
+</html>
